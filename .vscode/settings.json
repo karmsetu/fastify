@@ -1,0 +1,11 @@
+{
+    "rest-client.environmentVariables": {
+        "$shared": {
+            "baseUrl": "http://localhost:8000/api/auth"
+        },
+        "local": {
+            "host": "http://localhost:8000",
+            "authToken": "your-token-here"
+        }
+    }
+}

@@ -2,14 +2,18 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import fastifyEnv from '@fastify/env';
 import fastifySensible from '@fastify/sensible';
+import mongodbPlugin from './plugins/mongodb.plugin';
+import fastifyJwt from '@fastify/jwt';
+import jwtPlugin from './plugins/jwt.plugin';
+import authRoute from './routes/auth.route';
 
 const fastify = Fastify({ logger: true });
 
 // register cors
-await fastify.register(cors, {
+fastify.register(cors, {
     // put your options here
 });
-await fastify.register(fastifyEnv, {
+fastify.register(fastifyEnv, {
     dotenv: true,
     schema: {
         required: ['PORT', 'JWT_SECRET'],
@@ -19,8 +23,45 @@ await fastify.register(fastifyEnv, {
         },
     },
 });
-await fastify.register(fastifySensible);
+fastify.register(fastifySensible);
+fastify.register(mongodbPlugin);
+fastify.register(jwtPlugin);
 
+fastify.register(fastifyJwt, { secret: process.env.JWT_SECRET! });
+
+fastify.register(authRoute, { prefix: '/api/auth' });
+
+fastify.get('/test-db', (req, res) => {
+    try {
+        const mongoose = fastify.mongoose;
+        const connectionState = mongoose.connection.readyState;
+
+        let status = '';
+        switch (connectionState) {
+            case 0:
+                status = 'disconnected';
+                break;
+            case 1:
+                status = 'connected';
+                break;
+            case 2:
+                status = 'connecting';
+                break;
+            case 3:
+                status = 'disconnecting';
+                break;
+
+            default:
+                status = 'unknown';
+                break;
+        }
+        res.send({ database: status });
+    } catch (error) {
+        fastify.log.error(error);
+        res.status(500).send({ error: 'failed to cehck database' });
+        process.exit(1);
+    }
+});
 fastify.get('/', function (request, reply) {
     reply.send({ hello: 'world' });
 });

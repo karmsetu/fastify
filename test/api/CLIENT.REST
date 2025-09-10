@@ -1,1 +1,54 @@
-GET http://localhost:3000/
+@baseUrl = https://example.com/api
+
+###
+GET http://localhost:8000/
+
+###
+GET http://localhost:8000/test-db
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "John Doe",
+    "email": "john.doe@example.com",
+    "password": "securePassword123",
+    "country": "USA"
+}
+
+### Login user
+# @name Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "john.doe@example.com",
+    "password": "securePassword123"
+}
+
+### Forgot Password
+# @name ForgotPassword
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+    "email": "john.doe@example.com"
+}
+
+### Reset Password (replace {{resetToken}} with actual token from forgot password response)
+@authToken = {{Login.response.body.token}}
+
+POST {{baseUrl}}/auth/reset-password/TOKEN
+Content-Type: application/json
+
+{
+    "newPassword": "newSecurePassword456"
+}
+
+### Logout (requires authentication token)
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
